@@ -33,6 +33,35 @@ describe('toProperty', () => {
     expect(p.reviewCount).toBe(0);
     expect(p.amenities).toEqual([]);
     expect(p.rules).toEqual([]);
-        expect(p.type).toBeNull();
+    expect(p.type).toBeNull();
+    expect(p.region).toBe('');
+    expect(p.bedrooms).toBe(0);
+    expect(p.beds).toBe(0);
+    expect(p.bathrooms).toBe(0);
+    expect(p.cleaningFee).toBe(0);
+  });
+
+  it('usa los campos nuevos cuando el backend los envia', () => {
+    const p = toProperty({
+      ...dto,
+      tipo: 'house',
+      region: 'Piura',
+      dormitorios: 2,
+      camas: 3,
+      banos: 1,
+      tarifaLimpieza: '30.00',
+    });
+    expect(p.type).toBe('house');
+    expect(p.region).toBe('Piura');
+    expect(p.bedrooms).toBe(2);
+    expect(p.beds).toBe(3);
+    expect(p.bathrooms).toBe(1);
+    expect(p.cleaningFee).toBe(30);
+  });
+
+  it('ignora un tipo desconocido y una region igual a la ciudad', () => {
+    const p = toProperty({ ...dto, tipo: 'castillo', region: 'lima' });
+    expect(p.type).toBeNull();
+    expect(p.region).toBe('');
   });
 });

@@ -1,4 +1,3 @@
-
 package com.pausa.pausa_backend.service;
 
 import com.pausa.pausa_backend.dto.AlojamientoRequestDto;
@@ -30,9 +29,7 @@ public class AlojamientoService {
     @Transactional(readOnly = true)
     public AlojamientoResponseDto obtenerPorId(Long id) {
         Alojamiento alojamiento = alojamientoRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException(
-                        "Alojamiento no encontrado con id: " + id
-                ));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Alojamiento no encontrado con id: " + id));
         return mapToResponseDto(alojamiento);
     }
 
@@ -45,12 +42,9 @@ public class AlojamientoService {
     }
 
     @Transactional(readOnly = true)
-    public List<AlojamientoResponseDto> filtrarPorPrecioYCapacidad(
-            BigDecimal precioMax, Integer capacidadMin) {
+    public List<AlojamientoResponseDto> filtrarPorPrecioYCapacidad(BigDecimal precioMax, Integer capacidadMin) {
         return alojamientoRepository
-                .findByPrecioPorNocheLessThanEqualAndCapacidadMaximaGreaterThanEqualAndActivoTrue(
-                        precioMax, capacidadMin
-                )
+                .findByPrecioPorNocheLessThanEqualAndCapacidadMaximaGreaterThanEqualAndActivoTrue(precioMax, capacidadMin)
                 .stream()
                 .map(this::mapToResponseDto)
                 .toList();
@@ -66,6 +60,12 @@ public class AlojamientoService {
                 .precioPorNoche(request.getPrecioPorNoche())
                 .capacidadMaxima(request.getCapacidadMaxima())
                 .imagenUrl(request.getImagenUrl())
+                .tipo(request.getTipo())
+                .region(request.getRegion())
+                .dormitorios(request.getDormitorios())
+                .camas(request.getCamas())
+                .banos(request.getBanos())
+                .tarifaLimpieza(request.getTarifaLimpieza())
                 .activo(true)
                 .build();
 
@@ -83,6 +83,12 @@ public class AlojamientoService {
                 .precioPorNoche(entity.getPrecioPorNoche())
                 .capacidadMaxima(entity.getCapacidadMaxima())
                 .imagenUrl(entity.getImagenUrl())
+                .tipo(entity.getTipo())
+                .region(entity.getRegion())
+                .dormitorios(entity.getDormitorios())
+                .camas(entity.getCamas())
+                .banos(entity.getBanos())
+                .tarifaLimpieza(entity.getTarifaLimpieza())
                 .activo(entity.getActivo())
                 .build();
     }
