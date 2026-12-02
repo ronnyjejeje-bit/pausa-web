@@ -45,6 +45,26 @@ public class Alojamiento {
     @Column(name = "imagen_url", length = 500)
     private String imagenUrl;
 
+    // Campos opcionales (nulables para no afectar a los registros existentes)
+    @Column(length = 30)
+    private String tipo;
+
+    @Column(length = 100)
+    private String region;
+
+    @Min(value = 0)
+    private Integer dormitorios;
+
+    @Min(value = 0)
+    private Integer camas;
+
+    @Min(value = 0)
+    private Integer banos;
+
+    @DecimalMin(value = "0.0")
+    @Column(name = "tarifa_limpieza", precision = 10, scale = 2)
+    private BigDecimal tarifaLimpieza;
+
     @Builder.Default
     @Column(nullable = false)
     private Boolean activo = true;

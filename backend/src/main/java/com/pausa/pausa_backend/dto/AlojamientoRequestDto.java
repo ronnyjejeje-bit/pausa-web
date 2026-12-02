@@ -30,4 +30,23 @@ public class AlojamientoRequestDto {
     private Integer capacidadMaxima;
 
     private String imagenUrl;
+
+    @Pattern(regexp = "apartment|house|cabin|villa|boutique",
+            message = "El tipo debe ser: apartment, house, cabin, villa o boutique")
+    private String tipo;
+
+    @Size(max = 100, message = "La región admite hasta 100 caracteres")
+    private String region;
+
+    @Min(value = 0, message = "Los dormitorios no pueden ser negativos")
+    private Integer dormitorios;
+
+    @Min(value = 0, message = "Las camas no pueden ser negativas")
+    private Integer camas;
+
+    @Min(value = 0, message = "Los baños no pueden ser negativos")
+    private Integer banos;
+
+    @DecimalMin(value = "0.0", message = "La tarifa de limpieza no puede ser negativa")
+    private BigDecimal tarifaLimpieza;
 }
