@@ -2,6 +2,7 @@ package com.pausa.pausa_backend.service;
 
 import com.pausa.pausa_backend.dto.AlojamientoRequestDto;
 import com.pausa.pausa_backend.dto.AlojamientoResponseDto;
+import com.pausa.pausa_backend.exception.AccesoDenegadoException;
 import com.pausa.pausa_backend.exception.RecursoNoEncontradoException;
 import com.pausa.pausa_backend.model.Alojamiento;
 import com.pausa.pausa_backend.repository.AlojamientoRepository;
@@ -28,9 +29,7 @@ public class AlojamientoService {
 
     @Transactional(readOnly = true)
     public AlojamientoResponseDto obtenerPorId(Long id) {
-        Alojamiento alojamiento = alojamientoRepository.findById(id)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Alojamiento no encontrado con id: " + id));
-        return mapToResponseDto(alojamiento);
+        return mapToResponseDto(cargar(id));
     }
 
     @Transactional(readOnly = true)
@@ -50,8 +49,14 @@ public class AlojamientoService {
                 .toList();
     }
 
+    /** Crea sin propietario (compatibilidad). */
     @Transactional
     public AlojamientoResponseDto crear(AlojamientoRequestDto request) {
+        return crear(request, null);
+    }
+
+    @Transactional
+    public AlojamientoResponseDto crear(AlojamientoRequestDto request, Long propietarioId) {
         Alojamiento alojamiento = Alojamiento.builder()
                 .titulo(request.getTitulo())
                 .descripcion(request.getDescripcion())
@@ -66,11 +71,53 @@ public class AlojamientoService {
                 .camas(request.getCamas())
                 .banos(request.getBanos())
                 .tarifaLimpieza(request.getTarifaLimpieza())
+                .propietarioId(propietarioId)
                 .activo(true)
                 .build();
+        return mapToResponseDto(alojamientoRepository.save(alojamiento));
+    }
 
-        Alojamiento guardado = alojamientoRepository.save(alojamiento);
-        return mapToResponseDto(guardado);
+    @Transactional
+    public AlojamientoResponseDto actualizar(Long id, AlojamientoRequestDto request, Long usuarioId, boolean esAdmin) {
+        Alojamiento a = cargar(id);
+        verificarPropiedad(a, usuarioId, esAdmin);
+        a.setTitulo(request.getTitulo());
+        a.setDescripcion(request.getDescripcion());
+        a.setCiudad(request.getCiudad());
+        a.setDireccion(request.getDireccion());
+        a.setPrecioPorNoche(request.getPrecioPorNoche());
+        a.setCapacidadMaxima(request.getCapacidadMaxima());
+        a.setImagenUrl(request.getImagenUrl());
+        a.setTipo(request.getTipo());
+        a.setRegion(request.getRegion());
+        a.setDormitorios(request.getDormitorios());
+        a.setCamas(request.getCamas());
+        a.setBanos(request.getBanos());
+        a.setTarifaLimpieza(request.getTarifaLimpieza());
+        return mapToResponseDto(alojamientoRepository.save(a));
+    }
+
+    /** «Borrar» = desactivar. No se eliminan filas. */
+    @Transactional
+    public void desactivar(Long id, Long usuarioId, boolean esAdmin) {
+        Alojamiento a = cargar(id);
+        verificarPropiedad(a, usuarioId, esAdmin);
+        a.setActivo(false);
+        alojamientoRepository.save(a);
+    }
+
+    private Alojamiento cargar(Long id) {
+        return alojamientoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Alojamiento no encontrado con id: " + id));
+    }
+
+    private void verificarPropiedad(Alojamiento a, Long usuarioId, boolean esAdmin) {
+        if (esAdmin) {
+            return;
+        }
+        if (a.getPropietarioId() == null || !a.getPropietarioId().equals(usuarioId)) {
+            throw new AccesoDenegadoException("Solo el propietario o un administrador puede modificar este alojamiento");
+        }
     }
 
     private AlojamientoResponseDto mapToResponseDto(Alojamiento entity) {
