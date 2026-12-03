@@ -30,7 +30,7 @@ import { FavoritesService } from '../state/favorites.service';
         </nav>
 
         <div class="actions">
-          <button type="button" class="btn btn--ghost host" (click)="toast.soon()">Ofrece tu espacio</button>
+          <a routerLink="/ofrece-tu-espacio" class="btn btn--ghost host">Ofrece tu espacio</a>
           <button type="button" class="btn btn--primary" (click)="toast.soon()">Ingresar</button>
           <button type="button" class="burger" (click)="open.set(!open())" [attr.aria-expanded]="open()"
             aria-controls="mobile-menu" aria-label="Abrir menú">
@@ -46,7 +46,7 @@ import { FavoritesService } from '../state/favorites.service';
           <a routerLink="/favoritos" routerLinkActive="active">
             Favoritos @if (favs.count() > 0) { <span class="count">{{ favs.count() }}</span> }
           </a>
-          <button type="button" class="btn btn--ghost" (click)="toast.soon()">Ofrece tu espacio</button>
+          <a routerLink="/ofrece-tu-espacio" routerLinkActive="active">Ofrece tu espacio</a>
         </nav>
       }
     </header>

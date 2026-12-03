@@ -29,7 +29,7 @@ import { ToastService } from '../../shared/ui/toast.service';
         <nav aria-label="Pausa">
           <h2>Pausa</h2>
           <a href="#" (click)="soon($event)">Cómo funciona</a>
-          <a href="#" (click)="soon($event)">Ofrece tu espacio</a>
+          <a routerLink="/ofrece-tu-espacio">Ofrece tu espacio</a>
           <a href="#" (click)="soon($event)">Centro de ayuda</a>
           <a href="#" (click)="soon($event)">Contacto</a>
         </nav>

@@ -21,5 +21,10 @@ export const routes: Routes = [
     title: 'Mis favoritos · Pausa',
     loadComponent: () => import('./features/favorites/favorites.page').then((m) => m.FavoritesPage),
   },
+    {
+    path: 'ofrece-tu-espacio',
+    title: 'Ofrece tu espacio · Pausa',
+    loadComponent: () => import('./features/offer/offer.page').then((m) => m.OfferPage),
+  },
   { path: '**', redirectTo: '' },
 ];

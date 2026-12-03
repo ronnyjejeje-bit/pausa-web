@@ -1,10 +1,13 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, delay, of } from 'rxjs';
 import { PROPERTIES } from '../mocks/properties.mock';
 import { PropertyRepository } from './property.repository';
+import { NewListing } from '../../shared/models/new-listing';
 import { Property } from '../../shared/models/property.model';
 import { SearchCriteria } from '../../shared/models/search-criteria';
+import { ToastService } from '../../shared/ui/toast.service';
 import { addDaysIso, eachNight, todayIso } from '../../shared/utils/dates';
+import { draftToProperty } from '../api/alojamiento.mapper';
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -25,12 +28,15 @@ function bookedDates(id: string): Set<string> {
 @Injectable()
 export class MockPropertyRepository extends PropertyRepository {
   private readonly latency = 650; // simula red para ver skeletons
+  private readonly toast = inject(ToastService);
+  /** Alojamientos creados en esta sesión (solo en memoria). */
+  private readonly created: Property[] = [];
 
   search(c: SearchCriteria): Observable<Property[]> {
     return this.respond(this.run(c));
   }
   getById(id: string): Observable<Property | undefined> {
-    return this.respond(PROPERTIES.find((p) => p.id === id));
+    return this.respond(PROPERTIES.find((p) => p.id === id) ?? this.created.find((p) => p.id === id));
   }
   getByIds(ids: string[]): Observable<Property[]> {
     return this.respond(ids.map((id) => PROPERTIES.find((p) => p.id === id)).filter((p): p is Property => !!p));
@@ -40,6 +46,12 @@ export class MockPropertyRepository extends PropertyRepository {
   }
   getUnavailableDates(id: string): Observable<string[]> {
     return this.respond([...bookedDates(id)].sort());
+  }
+  create(draft: NewListing): Observable<Property | null> {
+    const p = draftToProperty(draft, `demo-${this.created.length + 1}`);
+    this.created.push(p);
+    this.toast.show('Modo demostración: el alojamiento no se guarda en el servidor.', 'info', 5000);
+    return this.respond<Property | null>(p);
   }
 
   private respond<T>(value: T): Observable<T> {

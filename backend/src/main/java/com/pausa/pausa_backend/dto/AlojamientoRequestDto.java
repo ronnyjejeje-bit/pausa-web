@@ -44,8 +44,9 @@ public class AlojamientoRequestDto {
     @Min(value = 0, message = "Las camas no pueden ser negativas")
     private Integer camas;
 
-    @Min(value = 0, message = "Los baños no pueden ser negativos")
-    private Integer banos;
+    @NotNull(message = "El número de baños es obligatorio")
+@Min(value = 1, message = "El alojamiento debe tener al menos un baño")
+private Integer banos;
 
     @DecimalMin(value = "0.0", message = "La tarifa de limpieza no puede ser negativa")
     private BigDecimal tarifaLimpieza;

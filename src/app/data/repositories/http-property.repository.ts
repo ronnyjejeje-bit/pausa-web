@@ -5,7 +5,8 @@ import { API_BASE_URL } from '../../core/api/api-config';
 import { Property } from '../../shared/models/property.model';
 import { SearchCriteria } from '../../shared/models/search-criteria';
 import { ToastService } from '../../shared/ui/toast.service';
-import { AlojamientoDto, toProperty } from '../api/alojamiento.mapper';
+import { NewListing } from '../../shared/models/new-listing';
+import { AlojamientoDto, toProperty, toRequest } from '../api/alojamiento.mapper';
 import { PropertyRepository } from './property.repository';
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -68,7 +69,19 @@ export class HttpPropertyRepository extends PropertyRepository {
   getUnavailableDates(): Observable<string[]> {
     return of([]);
   }
-
+  create(draft: NewListing): Observable<Property | null> {
+    return this.http.post<AlojamientoDto>(`${this.base}/alojamientos`, toRequest(draft)).pipe(
+      map((a): Property | null => toProperty(a)),
+      catchError((e: unknown) => {
+        if (e instanceof HttpErrorResponse && e.status === 400) {
+          const msg = (e.error as { message?: string } | null)?.message;
+          this.toast.show(msg ?? 'Revisa los datos del formulario.', 'error', 6000);
+          return of(null);
+        }
+        return this.fail<Property | null>(e, null);
+      }),
+    );
+  }
   private all(): Observable<Property[]> {
     return this.http.get<AlojamientoDto[]>(`${this.base}/alojamientos`).pipe(
       map((list) => list.filter((a) => a.activo !== false).map(toProperty)),
