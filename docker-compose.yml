@@ -1,0 +1,57 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: pausa-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: pausa_db
+      MYSQL_ROOT_PASSWORD: rootpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - pausa_db_data:/var/lib/mysql
+    networks:
+      - pausa-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pausa-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/pausa_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: rootpassword
+    ports:
+      - "8080:8080"
+    networks:
+      - pausa-net
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pausa-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+    networks:
+      - pausa-net
+
+volumes:
+  pausa_db_data:
+
+networks:
+  pausa-net:
+    driver: bridge
