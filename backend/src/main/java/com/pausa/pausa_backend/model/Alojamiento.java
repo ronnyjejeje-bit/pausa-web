@@ -65,6 +65,10 @@ public class Alojamiento {
     @Column(name = "tarifa_limpieza", precision = 10, scale = 2)
     private BigDecimal tarifaLimpieza;
 
+    // Dueño del alojamiento. Null en los registros anteriores a la autenticación.
+    @Column(name = "propietario_id")
+    private Long propietarioId;
+
     @Builder.Default
     @Column(nullable = false)
     private Boolean activo = true;

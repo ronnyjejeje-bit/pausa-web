@@ -78,6 +78,10 @@ export class HttpPropertyRepository extends PropertyRepository {
           this.toast.show(msg ?? 'Revisa los datos del formulario.', 'error', 6000);
           return of(null);
         }
+        if (e instanceof HttpErrorResponse && (e.status === 401 || e.status === 403)) {
+  this.toast.show('Necesitas iniciar sesión como anfitrión (HOST o ADMIN) para publicar.', 'error', 6000);
+  return of(null);
+}
         return this.fail<Property | null>(e, null);
       }),
     );
