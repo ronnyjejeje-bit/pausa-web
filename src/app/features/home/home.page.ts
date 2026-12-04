@@ -10,6 +10,7 @@ import { PropertyCard } from '../../shared/ui/property-card';
 import { SearchBar, SearchQuery } from '../../shared/ui/search-bar';
 import { SkeletonCard } from '../../shared/ui/skeleton-card';
 import { ToastService } from '../../shared/ui/toast.service';
+import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'pausa-home',
@@ -86,7 +87,11 @@ import { ToastService } from '../../shared/ui/toast.service';
     <section class="container block">
       <div class="cta">
         <div><h2>¿Tienes un espacio que merece visitas?</h2><p>Publica tu alojamiento y recibe viajeros que cuidan tu casa.</p></div>
-        <a routerLink="/ofrece-tu-espacio" class="btn btn--lg cta-btn">Ofrece tu espacio</a>
+        @if (auth.hasRole('HOST', 'ADMIN')) {
+  <a routerLink="/ofrece-tu-espacio" class="btn btn--lg cta-btn">Ofrece tu espacio</a>
+} @else {
+  <a routerLink="/registro" class="btn btn--lg cta-btn">Crea tu cuenta de anfitrión</a>
+}
       </div>
     </section>
   `,
@@ -142,6 +147,7 @@ import { ToastService } from '../../shared/ui/toast.service';
 })
 export class HomePage {
   private readonly router = inject(Router);
+  protected readonly auth = inject(AuthService);
   protected readonly toast = inject(ToastService);
   protected readonly featured = toSignal(inject(PropertyRepository).getFeatured(8), { initialValue: null });
   protected readonly skeletons = [1, 2, 3, 4];
