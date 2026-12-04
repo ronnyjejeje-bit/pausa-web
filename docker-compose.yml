@@ -1,38 +1,18 @@
 services:
-  db:
-    image: mysql:8.0
-    container_name: pausa-db
-    restart: unless-stopped
-    environment:
-      MYSQL_DATABASE: pausa_db
-      MYSQL_ROOT_PASSWORD: rootpassword
-    ports:
-      - "3306:3306"
-    volumes:
-      - pausa_db_data:/var/lib/mysql
-    networks:
-      - pausa-net
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: pausa-backend
     restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/pausa_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: rootpassword
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ep-purple-unit-b6n16v53-pooler.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require
+      SPRING_DATASOURCE_USERNAME: neondb_owner
+      SPRING_DATASOURCE_PASSWORD: npg_1TgZGvpjrE8O
     ports:
       - "8080:8080"
+    volumes:
+      - backend_logs:/app/logs
     networks:
       - pausa-net
 
@@ -50,7 +30,7 @@ services:
       - pausa-net
 
 volumes:
-  pausa_db_data:
+  backend_logs:
 
 networks:
   pausa-net:
