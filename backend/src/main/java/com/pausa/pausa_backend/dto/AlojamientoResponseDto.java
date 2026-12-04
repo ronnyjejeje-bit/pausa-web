@@ -18,5 +18,11 @@ public class AlojamientoResponseDto {
     private BigDecimal precioPorNoche;
     private Integer capacidadMaxima;
     private String imagenUrl;
+    private String tipo;
+    private String region;
+    private Integer dormitorios;
+    private Integer camas;
+    private Integer banos;
+    private BigDecimal tarifaLimpieza;
     private Boolean activo;
 }

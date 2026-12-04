@@ -1,0 +1,37 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pausa-backend
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ep-purple-unit-b6n16v53-pooler.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require
+      SPRING_DATASOURCE_USERNAME: neondb_owner
+      SPRING_DATASOURCE_PASSWORD: npg_1TgZGvpjrE8O
+    ports:
+      - "8080:8080"
+    volumes:
+      - backend_logs:/app/logs
+    networks:
+      - pausa-net
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: pausa-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+    networks:
+      - pausa-net
+
+volumes:
+  backend_logs:
+
+networks:
+  pausa-net:
+    driver: bridge

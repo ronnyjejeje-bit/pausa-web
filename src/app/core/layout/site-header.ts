@@ -1,9 +1,10 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
+﻿import { Component, HostListener, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 import { Icon } from '../../shared/ui/icon';
 import { ToastService } from '../../shared/ui/toast.service';
+import { AuthService } from '../auth/auth.service';
 import { FavoritesService } from '../state/favorites.service';
 
 @Component({
@@ -27,11 +28,20 @@ import { FavoritesService } from '../state/favorites.service';
           <a routerLink="/favoritos" routerLinkActive="active">
             Favoritos @if (favs.count() > 0) { <span class="count">{{ favs.count() }}</span> }
           </a>
+          @if (auth.hasRole('ADMIN')) { <a routerLink="/admin" routerLinkActive="active">Admin</a> }
         </nav>
 
         <div class="actions">
-          <button type="button" class="btn btn--ghost host" (click)="toast.soon()">Ofrece tu espacio</button>
-          <button type="button" class="btn btn--primary" (click)="toast.soon()">Ingresar</button>
+          @if (auth.user(); as u) {
+            @if (auth.hasRole('HOST', 'ADMIN')) {
+              <a routerLink="/ofrece-tu-espacio" class="btn btn--ghost host">Ofrece tu espacio</a>
+            }
+            <span class="who host"><strong>{{ u.nombre }}</strong><em>{{ u.rol }}</em></span>
+            <button type="button" class="btn btn--primary" (click)="logout()">Salir</button>
+          } @else {
+            <a routerLink="/registro" class="btn btn--ghost host">Crear cuenta</a>
+            <a routerLink="/ingresar" class="btn btn--primary">Ingresar</a>
+          }
           <button type="button" class="burger" (click)="open.set(!open())" [attr.aria-expanded]="open()"
             aria-controls="mobile-menu" aria-label="Abrir menú">
             <pausa-icon [name]="open() ? 'x' : 'menu'" />
@@ -46,7 +56,13 @@ import { FavoritesService } from '../state/favorites.service';
           <a routerLink="/favoritos" routerLinkActive="active">
             Favoritos @if (favs.count() > 0) { <span class="count">{{ favs.count() }}</span> }
           </a>
-          <button type="button" class="btn btn--ghost" (click)="toast.soon()">Ofrece tu espacio</button>
+          @if (auth.hasRole('HOST', 'ADMIN')) { <a routerLink="/ofrece-tu-espacio" routerLinkActive="active">Ofrece tu espacio</a> }
+          @if (auth.hasRole('ADMIN')) { <a routerLink="/admin" routerLinkActive="active">Administración</a> }
+          @if (auth.user(); as u) {
+            <p class="mwho">{{ u.nombre }} · <strong>{{ u.rol }}</strong></p>
+          } @else {
+            <a routerLink="/registro" routerLinkActive="active">Crear cuenta</a>
+          }
         </nav>
       }
     </header>
@@ -69,7 +85,11 @@ import { FavoritesService } from '../state/favorites.service';
     .count { display: inline-grid; place-items: center; min-width: 1.25rem; height: 1.25rem; padding: 0 0.35rem; border-radius: var(--radius-pill);
       background: var(--color-primary); color: #fff; font-size: 0.75rem; }
     .actions { display: flex; align-items: center; gap: var(--space-2); }
+    .actions a.btn { text-decoration: none; }
     .host { display: none; }
+    .who { flex-direction: column; line-height: 1.15; font-size: var(--text-xs); }
+    .who em { font-style: normal; color: var(--color-primary); font-weight: 600; }
+    .mwho { padding: 0.5rem 1rem; color: var(--color-ink-soft); font-size: var(--text-sm); }
     .burger { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%;
       border: 1px solid var(--color-border); background: var(--color-surface); font-size: 1.25rem; }
     .mobile { display: grid; gap: var(--space-1); padding: var(--space-3) 1rem var(--space-5); border-top: 1px solid var(--color-border); background: var(--color-bg); }
@@ -83,14 +103,22 @@ import { FavoritesService } from '../state/favorites.service';
 })
 export class SiteHeader {
   protected readonly favs = inject(FavoritesService);
-  protected readonly toast = inject(ToastService);
+  protected readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
+  private readonly router = inject(Router);
   protected readonly open = signal(false);
   protected readonly scrolled = signal(false);
 
   constructor() {
-    inject(Router).events
+    this.router.events
       .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed())
       .subscribe(() => this.open.set(false));
+  }
+
+  protected logout(): void {
+    this.auth.logout();
+    this.toast.show('Sesión cerrada.', 'info');
+    void this.router.navigateByUrl('/');
   }
 
   @HostListener('window:scroll')

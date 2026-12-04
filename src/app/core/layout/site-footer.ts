@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../shared/ui/toast.service';
+import { AuthService } from '../auth/auth.service';
 
 @Component({
   selector: 'pausa-footer',
@@ -29,7 +30,9 @@ import { ToastService } from '../../shared/ui/toast.service';
         <nav aria-label="Pausa">
           <h2>Pausa</h2>
           <a href="#" (click)="soon($event)">Cómo funciona</a>
-          <a href="#" (click)="soon($event)">Ofrece tu espacio</a>
+          @if (auth.hasRole('HOST', 'ADMIN')) {
+  <a routerLink="/ofrece-tu-espacio">Ofrece tu espacio</a>
+}
           <a href="#" (click)="soon($event)">Centro de ayuda</a>
           <a href="#" (click)="soon($event)">Contacto</a>
         </nav>
@@ -60,6 +63,7 @@ import { ToastService } from '../../shared/ui/toast.service';
 })
 export class SiteFooter {
   private readonly toast = inject(ToastService);
+  protected readonly auth = inject(AuthService);
   protected readonly year = new Date().getFullYear();
 
   protected soon(e: Event): void {
